@@ -1,0 +1,19 @@
+# LimitRange: default and maximum resources per container in my-app.
+# Containers that don't set requests/limits get these defaults.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: my-app-limits
+  namespace: my-app
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+      default:
+        cpu: 500m
+        memory: 256Mi
+      max:
+        cpu: "2"
+        memory: 2Gi
