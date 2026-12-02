@@ -1,0 +1,13 @@
+# ConfigMap: non-sensitive configuration, passed to the app as environment variables.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-app-config
+  namespace: my-app
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "info"
+  # Points at the in-cluster PostgreSQL StatefulSet (headless Service DNS name).
+  DB_HOST: "postgres-0.postgres.my-app.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "appdb"
