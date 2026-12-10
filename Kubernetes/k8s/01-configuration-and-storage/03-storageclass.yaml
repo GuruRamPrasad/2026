@@ -1,0 +1,18 @@
+# StorageClass: a class of storage that PVCs can request; PVs are created
+# automatically (dynamic provisioning) when a PVC asks for this class.
+# Example for AWS EBS (requires the EBS CSI driver). On other platforms change
+# the provisioner and parameters, e.g. pd.csi.storage.gke.io (GKE) or
+# disk.csi.azure.com (AKS).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: fast-ssd
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  encrypted: "true"
+reclaimPolicy: Delete
+allowVolumeExpansion: true
+# Create the volume only when a Pod using the PVC is scheduled, so it lands
+# in the same availability zone as that Pod.
+volumeBindingMode: WaitForFirstConsumer
