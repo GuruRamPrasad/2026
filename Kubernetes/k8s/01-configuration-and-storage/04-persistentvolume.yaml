@@ -1,0 +1,16 @@
+# PersistentVolume (static provisioning): storage that an administrator creates
+# by hand, here an existing NFS share. Change the server and path to yours.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: shared-files-pv
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  nfs:
+    server: nfs.example.com
+    path: /exports/shared-files
