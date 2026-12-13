@@ -1,0 +1,29 @@
+# PersistentVolumeClaim (dynamic): requests 20Gi from the fast-ssd StorageClass.
+# A matching PV is created automatically.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+  namespace: my-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: fast-ssd
+  resources:
+    requests:
+      storage: 20Gi
+---
+# PersistentVolumeClaim (static): binds to the hand-made NFS PersistentVolume
+# because both use storageClassName "manual" and the size/access mode fit.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shared-files
+  namespace: my-app
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 10Gi
