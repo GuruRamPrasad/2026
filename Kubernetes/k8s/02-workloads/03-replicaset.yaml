@@ -1,0 +1,41 @@
+# ReplicaSet: keeps a fixed number of identical Pods running. You normally don't
+# create one directly (a Deployment does it for you and adds rolling updates);
+# this standalone example shows what a ReplicaSet looks like.
+# Its labels (app: rs-demo) must not overlap with the Deployment's (app: my-app),
+# or the two controllers would fight over the same Pods.
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-demo
+  namespace: my-app
+  labels:
+    app: rs-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rs-demo
+  template:
+    metadata:
+      labels:
+        app: rs-demo
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
