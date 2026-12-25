@@ -1,0 +1,37 @@
+# Job: runs a task to completion once, e.g. a database migration before a release.
+# Retries up to 3 times on failure; the finished Job is deleted after 1 hour.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration
+  namespace: my-app
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          # Placeholder command: replace with your migration tool and image.
+          image: busybox:1.36
+          command: ["sh", "-c", "echo Running database migrations against $DB_HOST... && sleep 5 && echo Done"]
+          envFrom:
+            - configMapRef:
+                name: my-app-config
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
