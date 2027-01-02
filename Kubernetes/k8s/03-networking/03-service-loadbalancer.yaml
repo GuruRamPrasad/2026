@@ -1,0 +1,21 @@
+# Service (LoadBalancer): asks the cloud provider (through the
+# cloud-controller-manager) for an external load balancer with a public address.
+# Each LoadBalancer Service usually creates a separate, billed load balancer.
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app-lb
+  namespace: my-app
+  # Cloud-specific settings go in annotations, e.g. on AWS:
+  # annotations:
+  #   service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+spec:
+  type: LoadBalancer
+  selector:
+    app: my-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  # Send traffic only to nodes running a ready Pod and keep the client's source IP.
+  externalTrafficPolicy: Local
